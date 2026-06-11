@@ -1,0 +1,71 @@
+# Local development stack. Boots infra + all services in PAPER mode.
+# Prod uses ECS Fargate + RDS + ElastiCache (see docs/11-deployment-roadmap.md).
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: trader
+      POSTGRES_PASSWORD: trader
+      POSTGRES_DB: trading
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trader"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]   # AOF for stream replay
+    ports: ["6379:6379"]
+    volumes: ["redisdata:/data"]
+
+  api:
+    build: { context: .., dockerfile: infra/docker/api.Dockerfile }
+    env_file: [../.env]
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+
+  market_data:
+    build: { context: .., dockerfile: infra/docker/market_data.Dockerfile }
+    env_file: [../.env]
+    depends_on: [redis, postgres]
+
+  trading_engine:
+    build: { context: .., dockerfile: infra/docker/trading_engine.Dockerfile }
+    env_file: [../.env]
+    depends_on: [redis, market_data]
+
+  ai_models:
+    build: { context: .., dockerfile: infra/docker/ai_models.Dockerfile }
+    env_file: [../.env]
+    depends_on: [redis]
+
+  risk_manager:
+    build: { context: .., dockerfile: infra/docker/risk_manager.Dockerfile }
+    env_file: [../.env]
+    depends_on: [redis, postgres]
+
+  execution:
+    build: { context: .., dockerfile: infra/docker/execution.Dockerfile }
+    env_file: [../.env]
+    depends_on: [redis, risk_manager]
+
+  copilot:
+    build: { context: .., dockerfile: infra/docker/copilot.Dockerfile }
+    env_file: [../.env]
+    depends_on: [redis, postgres]
+
+  web:
+    build: { context: ../apps/web, dockerfile: Dockerfile }
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  redisdata:

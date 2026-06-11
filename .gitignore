@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+npm-debug.log*
+package-lock.json
+
+# Env & secrets
+.env
+.env.local
+*.pem
+live_trader/.env
+
+# Trade logs (contain sensitive data)
+trade_log.json
+mt5_trade_log.json
+
+# Docker
+mt5_data/
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+
+# Build / coverage
+dist/
+build/
+.coverage
+htmlcov/

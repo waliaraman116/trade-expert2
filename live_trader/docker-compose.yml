@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  mt5:
+    image: chota5511/mt5:latest
+    platform: linux/amd64
+    container_name: tradexpert-mt5
+    ports:
+      - "3000:3000"    # noVNC web access to see MT5
+      - "5555:5555"    # EA bridge port
+    environment:
+      - VNC_PASSWORD=tradexpert
+    volumes:
+      - mt5_data:/config
+    restart: unless-stopped
+
+volumes:
+  mt5_data:

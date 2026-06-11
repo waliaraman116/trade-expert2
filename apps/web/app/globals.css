@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #0a0e14;
+  --panel: #121823;
+  --teal: #28e0c8;
+  --blue: #3d7bff;
+  --gain: #1fd18e;
+  --loss: #ff5c7a;
+  --muted: #7c89a0;
+  --amber: #f5a623;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: #e6ecf5;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 137, 160, 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 137, 160, 0.5);
+}
+
+/* Number animation */
+@keyframes countUp {
+  from { opacity: 0.5; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.num-animate {
+  animation: countUp 0.2s ease-out;
+}
+
+/* Glow effects */
+.glow-teal {
+  box-shadow: 0 0 20px rgba(40, 224, 200, 0.15), 0 0 40px rgba(40, 224, 200, 0.05);
+}
+
+.glow-blue {
+  box-shadow: 0 0 20px rgba(61, 123, 255, 0.15), 0 0 40px rgba(61, 123, 255, 0.05);
+}
+
+.glow-gain {
+  text-shadow: 0 0 10px rgba(31, 209, 142, 0.5);
+}
+
+.glow-loss {
+  text-shadow: 0 0 10px rgba(255, 92, 122, 0.5);
+}
